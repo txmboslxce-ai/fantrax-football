@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, League_Spartan } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { isAdminEmail } from "@/lib/admin";
@@ -55,6 +56,7 @@ export default async function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
+        <Analytics />
       </body>
     </html>
   );
