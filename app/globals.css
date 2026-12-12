@@ -14,3 +14,17 @@ h1,
 h2 {
   font-family: var(--font-league-spartan), sans-serif;
 }
+
+/* Phone portal shell: below md the portal brings its own header and tab bar,
+   so the site-wide header and footer step aside. Desktop is untouched. */
+@media (max-width: 767.98px) {
+  body:has([data-portal-shell]) [data-site-header],
+  body:has([data-portal-shell]) [data-site-footer] {
+    display: none;
+  }
+
+  /* 16px stops iOS Safari zooming in when the search box is tapped. */
+  [data-phone-search] input {
+    font-size: 16px;
+  }
+}

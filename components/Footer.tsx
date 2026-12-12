@@ -11,7 +11,7 @@ const navLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-brand-greenDark text-brand-cream">
+    <footer data-site-footer className="bg-brand-greenDark text-brand-cream">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
         <div>
           <p className="text-lg font-bold">Draft Academical</p>

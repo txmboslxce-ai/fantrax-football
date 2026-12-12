@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import PhoneShell from "@/components/portal/PhoneShell";
 
 type PortalShellProps = {
   email: string | null;
@@ -76,41 +76,10 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
 
 export default function PortalShell({ email, children }: PortalShellProps) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-full">
-      <div className="bg-brand-green border-b border-brand-cream/20 px-4 py-3 text-brand-cream md:hidden">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-bold uppercase tracking-wide">Portal</p>
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-md border border-brand-cream/30 px-3 py-1 text-sm"
-            aria-expanded={mobileOpen}
-            aria-controls="portal-mobile-nav"
-          >
-            Menu
-          </button>
-        </div>
-
-        {mobileOpen && (
-          <div id="portal-mobile-nav" className="mt-3 space-y-3">
-            <NavLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
-            <div className="rounded-md border border-brand-cream/20 p-3 text-xs text-brand-creamDark">
-              <p className="truncate">{email ?? "Unknown user"}</p>
-              <form action="/auth/logout" method="post" className="mt-2">
-                <button
-                  type="submit"
-                  className="w-full rounded-md border border-brand-cream/30 px-3 py-1.5 text-left font-semibold text-brand-cream hover:bg-brand-cream/10"
-                >
-                  Logout
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-      </div>
+    <div data-portal-shell className="min-h-full">
+      <PhoneShell email={email} />
 
       <div className="flex min-h-full md:min-h-[calc(100vh-8rem)]">
         <aside className="hidden w-56 flex-col border-r border-brand-cream/20 bg-brand-green px-4 py-6 text-brand-cream md:sticky md:top-[69px] md:flex md:h-[calc(100vh-69px)] md:overflow-y-auto">
@@ -132,7 +101,7 @@ export default function PortalShell({ email, children }: PortalShellProps) {
           </div>
         </aside>
 
-        <main className="flex-1 overflow-x-hidden bg-white px-4 py-6 text-brand-dark sm:px-6 lg:px-8">
+        <main className="flex-1 overflow-x-hidden bg-white px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 text-brand-dark sm:px-6 md:py-6 lg:px-8">
           {children}
         </main>
       </div>

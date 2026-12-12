@@ -54,7 +54,7 @@ function normalizeSearchTerm(value: string): string {
   return value.trim().replace(/[%_,]/g, " ");
 }
 
-function PortalSearch({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
+export function PortalSearch({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -199,7 +199,7 @@ function PortalSearch({ onNavigate, compact = false }: { onNavigate?: () => void
   );
 }
 
-function LeagueSwitcher({ onSwitched }: { onSwitched?: () => void }) {
+export function LeagueSwitcher({ onSwitched }: { onSwitched?: () => void }) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const [leagues, setLeagues] = useState<FantraxLeague[]>([]);
@@ -342,7 +342,7 @@ export default function Navbar({ isLoggedIn, isAdmin = false, isWriter = false }
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-brand-green/40 bg-brand-dark text-brand-cream">
+    <header data-site-header className="sticky top-0 z-50 border-b border-brand-green/40 bg-brand-dark text-brand-cream">
       <div className="flex w-full items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-3" aria-label="Draft Academical home">

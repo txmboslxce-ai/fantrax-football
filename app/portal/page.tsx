@@ -1,4 +1,7 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { userAgent } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 
 type LatestUpdate = {
@@ -17,6 +20,13 @@ const portalCards = [
 ];
 
 export default async function PortalPage() {
+  // Phones start on My Team, the two-minute check; tablets and desktops keep
+  // the Dashboard.
+  const { device } = userAgent({ headers: await headers() });
+  if (device.type === "mobile") {
+    redirect("/portal/my-team");
+  }
+
   const supabase = await createServerSupabaseClient();
   const { data: latestUpdateRow } = await supabase
     .from("product_updates")
