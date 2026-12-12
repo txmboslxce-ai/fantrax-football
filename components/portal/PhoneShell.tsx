@@ -44,7 +44,7 @@ const TABS: Tab[] = [
   {
     key: "pickups",
     label: "Pickups",
-    href: "/portal/players?tab=waiver",
+    href: "/portal/pickups",
     icon: (
       <svg {...iconProps}>
         <circle cx="12" cy="12" r="9" />
@@ -76,6 +76,8 @@ const TABS: Tab[] = [
 ];
 
 const MORE_LINKS = [
+  { href: "/portal/start-sit", label: "Who do I start?" },
+  { href: "/portal/players?tab=waiver", label: "Waiver Wire XI" },
   { href: "/portal/injury", label: "Injuries" },
   { href: "/portal/fixtures", label: "Fixtures" },
   { href: "/portal/stats", label: "Stats" },
@@ -92,6 +94,8 @@ const MORE_LINKS = [
 
 const TITLES: Array<[string, string]> = [
   ["/portal/my-team", "My Team"],
+  ["/portal/pickups", "Pickups"],
+  ["/portal/start-sit", "Start or sit"],
   ["/portal/players/", "Player"],
   ["/portal/players", "Players"],
   ["/portal/lineups", "Matches"],
@@ -109,13 +113,13 @@ const TITLES: Array<[string, string]> = [
 ];
 
 function titleFor(pathname: string, tab: string | null): string {
-  if (pathname === "/portal/players" && tab === "waiver") return "Pickups";
+  if (pathname === "/portal/players" && tab === "waiver") return "Waiver Wire XI";
   return TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Portal";
 }
 
-function activeTabFor(pathname: string, tab: string | null): Tab["key"] | null {
-  if (pathname.startsWith("/portal/my-team")) return "my-team";
-  if (pathname === "/portal/players" && tab === "waiver") return "pickups";
+function activeTabFor(pathname: string): Tab["key"] | null {
+  if (pathname.startsWith("/portal/my-team") || pathname.startsWith("/portal/start-sit")) return "my-team";
+  if (pathname.startsWith("/portal/pickups")) return "pickups";
   if (pathname.startsWith("/portal/players")) return "players";
   if (pathname.startsWith("/portal/lineups")) return "matches";
   return null;
@@ -144,7 +148,7 @@ function PhoneShellInner({ email }: { email: string | null }) {
     };
   }, [moreOpen]);
 
-  const active = moreOpen ? null : activeTabFor(pathname, tab);
+  const active = moreOpen ? null : activeTabFor(pathname);
   const title = titleFor(pathname, tab);
 
   return (

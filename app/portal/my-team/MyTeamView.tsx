@@ -1,6 +1,8 @@
 import Link from "next/link";
 import LocalTime from "@/app/portal/my-team/LocalTime";
+import EmptyState from "@/components/portal/phone/EmptyState";
 import type { MyTeamData, MyTeamPlayer } from "@/lib/portal/myTeam";
+import { pickupsHref, startSitHref } from "@/lib/portal/phoneLinks";
 import { positionBadgeClass } from "@/lib/portal/positionBadge";
 
 type StatusPill = { label: string; className: string };
@@ -36,22 +38,6 @@ function positionLetter(position: MyTeamPlayer["position"]): string {
 function fixtureLabel(player: MyTeamPlayer): string {
   if (!player.opponent) return "No match";
   return `v ${player.opponent} (${player.isHome ? "H" : "A"})`;
-}
-
-function EmptyState({ title, body, href, cta }: { title: string; body: string; href: string; cta: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-brand-cream/60 p-6 text-center">
-      <h2 className="font-heading text-2xl font-bold text-brand-dark">{title}</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-slate-600">{body}</p>
-      <Link
-        href={href}
-        prefetch={false}
-        className="mt-5 inline-flex h-12 items-center rounded-xl bg-brand-green px-6 text-base font-semibold text-brand-cream"
-      >
-        {cta}
-      </Link>
-    </div>
-  );
 }
 
 export default function MyTeamView({ data }: { data: MyTeamData }) {
@@ -137,13 +123,22 @@ export default function MyTeamView({ data }: { data: MyTeamData }) {
 
       <div className="flex h-[60px] items-center justify-between gap-3 px-4">
         <h2 className="font-heading text-xl font-bold leading-6 text-brand-dark">Your squad</h2>
-        <Link
-          href="/portal/players?tab=waiver"
-          prefetch={false}
-          className="inline-flex h-11 items-center rounded-full bg-brand-green px-4 text-sm font-semibold text-brand-cream"
-        >
-          Find pickups
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href={startSitHref()}
+            prefetch={false}
+            className="inline-flex h-11 items-center rounded-full border border-brand-green bg-white px-4 text-sm font-semibold text-brand-green"
+          >
+            Who do I start?
+          </Link>
+          <Link
+            href={pickupsHref()}
+            prefetch={false}
+            className="inline-flex h-11 items-center rounded-full bg-brand-green px-4 text-sm font-semibold text-brand-cream"
+          >
+            Pickups
+          </Link>
+        </div>
       </div>
 
       <ul className="border-t border-slate-200 bg-white sm:overflow-hidden sm:rounded-b-2xl">
