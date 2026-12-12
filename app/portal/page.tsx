@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { userAgent } from "next/server";
+import { wantsPhoneView } from "@/lib/portal/phoneView";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 
 type LatestUpdate = {
@@ -19,11 +18,10 @@ const portalCards = [
   { href: "/portal/advice", title: "Advice", description: "See how players' recent form stacks up against what their next opponent has been conceding — a quick way to spot a favorable matchup before you set your lineup." },
 ];
 
-export default async function PortalPage() {
+export default async function PortalPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   // Phones start on My Team, the two-minute check; tablets and desktops keep
   // the Dashboard.
-  const { device } = userAgent({ headers: await headers() });
-  if (device.type === "mobile") {
+  if (await wantsPhoneView((await searchParams).view)) {
     redirect("/portal/my-team");
   }
 

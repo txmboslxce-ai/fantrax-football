@@ -28,6 +28,8 @@ import RosterPill from "@/app/components/ui/RosterPill";
 import RadarSeasonSelect from "@/components/portal/RadarSeasonSelect";
 import { notFound } from "next/navigation";
 import PlayerGameweekTableClient from "./PlayerGameweekTableClient";
+import PhonePlayerCard from "./PhonePlayerCard";
+import { wantsPhoneView } from "@/lib/portal/phoneView";
 
 type PlayerDetailPageProps = {
   params: Promise<{
@@ -37,10 +39,12 @@ type PlayerDetailPageProps = {
     | {
         season?: string | string[];
         radarSeason?: string | string[];
+        view?: string | string[];
       }
     | Promise<{
         season?: string | string[];
         radarSeason?: string | string[];
+        view?: string | string[];
       }>;
 };
 
@@ -137,6 +141,11 @@ export default async function PlayerDetailPage({ params, searchParams }: PlayerD
   const supabase = await createServerSupabaseClient();
   const resolvedSearchParams =
     searchParams && typeof searchParams === "object" && "then" in searchParams ? await searchParams : searchParams;
+  // Phones get the light player card; desktop and tablet carry on below.
+  if (await wantsPhoneView(resolvedSearchParams?.view)) {
+    return <PhonePlayerCard id={id} />;
+  }
+
   const requestedTableSeason = Array.isArray(resolvedSearchParams?.season) ? resolvedSearchParams.season[0] : resolvedSearchParams?.season;
   const requestedRadarSeason = Array.isArray(resolvedSearchParams?.radarSeason)
     ? resolvedSearchParams.radarSeason[0]

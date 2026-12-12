@@ -10,6 +10,8 @@ import { getUserLeagueRoster } from "@/lib/portal/leagueRoster";
 import { getWatchlistData } from "@/lib/portal/watchlist";
 import { resolvePortalSeason } from "@/lib/season/portal-season";
 import Link from "next/link";
+import PhonePlayersList from "@/app/portal/players/PhonePlayersList";
+import { wantsPhoneView } from "@/lib/portal/phoneView";
 
 type PageProps = {
   searchParams?:
@@ -17,11 +19,13 @@ type PageProps = {
         tab?: string | string[];
         season?: string | string[];
         startGw?: string | string[];
+        view?: string | string[];
       }
     | Promise<{
         tab?: string | string[];
         season?: string | string[];
         startGw?: string | string[];
+        view?: string | string[];
       }>;
 };
 
@@ -155,6 +159,13 @@ export default async function PlayersPage({ searchParams }: PageProps) {
   const resolvedSearchParams =
     searchParams && typeof searchParams === "object" && "then" in searchParams ? await searchParams : searchParams;
   const activeTab = toTabKey(resolvedSearchParams?.tab);
+
+  // Phones get a light list instead of the full stats table; the other tabs
+  // and desktop/tablet are unchanged.
+  if (activeTab === "players" && (await wantsPhoneView(resolvedSearchParams?.view))) {
+    const season = Array.isArray(resolvedSearchParams?.season) ? resolvedSearchParams.season[0] : resolvedSearchParams?.season;
+    return <PhonePlayersList requestedSeason={season} />;
+  }
 
   const supabase = await createServerSupabaseClient();
   const {

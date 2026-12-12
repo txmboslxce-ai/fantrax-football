@@ -213,3 +213,60 @@ export async function loadFixtureDifficulty(supabase: SupabaseClient, season: st
   empty.teamCount = teams.size;
   return empty;
 }
+
+// The same context for a single club, for pages about one player: avoids
+// pulling every lineup row of the gameweek.
+export async function loadClubGameweekContext(
+  supabase: SupabaseClient,
+  gameweek: number,
+  club: string
+): Promise<GameweekContext> {
+  const [fixturesResult, lineupsResult] = await Promise.all([
+    supabase
+      .from("fixtures")
+      .select("home_team, away_team, kickoff_at")
+      .eq("season", FIXTURES_SEASON)
+      .eq("gameweek", gameweek)
+      .or(`home_team.eq.${club},away_team.eq.${club}`),
+    supabase
+      .from("player_lineups")
+      .select("player_id, is_starter, status, injury_status, players!inner(team)")
+      .eq("season", FIXTURES_SEASON)
+      .eq("gameweek", gameweek)
+      .eq("players.team", club)
+      .range(0, 500),
+  ]);
+
+  if (fixturesResult.error) throw new Error(`Unable to load fixtures: ${fixturesResult.error.message}`);
+  if (lineupsResult.error) throw new Error(`Unable to load lineups: ${lineupsResult.error.message}`);
+
+  const fixtures = (fixturesResult.data ?? []) as FixtureRow[];
+  const lineupByPlayer = new Map<string, PlayerLineup>();
+  const clubLineupStatus = new Map<string, "predicted" | "confirmed">();
+  for (const row of (lineupsResult.data ?? []) as unknown as LineupRow[]) {
+    lineupByPlayer.set(row.player_id, {
+      isStarter: row.is_starter,
+      confirmed: row.status === "confirmed",
+      injuryStatus: row.injury_status,
+    });
+    if (row.status === "confirmed" || !clubLineupStatus.has(club)) clubLineupStatus.set(club, row.status);
+  }
+
+  return {
+    gameweek,
+    fixtures,
+    firstKickoffAt: fixtures.map((f) => f.kickoff_at).filter((k): k is string => Boolean(k)).sort()[0] ?? null,
+    lineupByPlayer,
+    clubLineupStatus,
+  };
+}
+
+export type FixtureEase = "Easy" | "Even" | "Tough";
+
+// Splits the clubs into thirds by points given up to the position.
+export function easeFor(difficulty: Difficulty | null | undefined, teamCount: number): FixtureEase | null {
+  if (!difficulty || teamCount < 6) return null;
+  if (difficulty.rank > (teamCount * 2) / 3) return "Easy";
+  if (difficulty.rank <= teamCount / 3) return "Tough";
+  return "Even";
+}

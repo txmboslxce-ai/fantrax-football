@@ -78,6 +78,8 @@ const TABS: Tab[] = [
 const MORE_LINKS = [
   { href: "/portal/start-sit", label: "Who do I start?" },
   { href: "/portal/players?tab=waiver", label: "Waiver Wire XI" },
+  { href: "/portal/players?tab=form", label: "Form table" },
+  { href: "/portal/players?tab=fixtures", label: "Fixture planner" },
   { href: "/portal/injury", label: "Injuries" },
   { href: "/portal/fixtures", label: "Fixtures" },
   { href: "/portal/stats", label: "Stats" },
@@ -87,6 +89,7 @@ const MORE_LINKS = [
   { href: "/portal/transfers", label: "Transfers" },
   { href: "/portal/my-league", label: "My League" },
   { href: "/portal/drafttool", label: "Draft Tool" },
+  { href: "/portal?view=full", label: "Dashboard" },
   { href: "/portal/updates", label: "What's new" },
   { href: "/articles", label: "Articles" },
   { href: "/episodes", label: "Episodes" },
@@ -99,6 +102,7 @@ const TITLES: Array<[string, string]> = [
   ["/portal/players/", "Player"],
   ["/portal/players", "Players"],
   ["/portal/lineups", "Matches"],
+  ["/portal/fixtures/", "Match"],
   ["/portal/fixtures", "Fixtures"],
   ["/portal/injury", "Injuries"],
   ["/portal/stats", "Stats"],
@@ -114,6 +118,8 @@ const TITLES: Array<[string, string]> = [
 
 function titleFor(pathname: string, tab: string | null): string {
   if (pathname === "/portal/players" && tab === "waiver") return "Waiver Wire XI";
+  if (pathname === "/portal/players" && tab === "form") return "Form table";
+  if (pathname === "/portal/players" && tab === "fixtures") return "Fixture planner";
   return TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Portal";
 }
 
@@ -121,7 +127,7 @@ function activeTabFor(pathname: string): Tab["key"] | null {
   if (pathname.startsWith("/portal/my-team") || pathname.startsWith("/portal/start-sit")) return "my-team";
   if (pathname.startsWith("/portal/pickups")) return "pickups";
   if (pathname.startsWith("/portal/players")) return "players";
-  if (pathname.startsWith("/portal/lineups")) return "matches";
+  if (pathname.startsWith("/portal/lineups") || pathname.startsWith("/portal/fixtures")) return "matches";
   return null;
 }
 
