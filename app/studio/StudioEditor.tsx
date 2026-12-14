@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ARTICLE_CATEGORIES, type ArticleCategory } from "@/lib/articles";
@@ -43,6 +43,7 @@ function getFileExtension(file: File): string {
 export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorProps) {
   const supabase = useMemo(() => createClient(), []);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const [articleId, setArticleId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<ArticleCategory>(ARTICLE_CATEGORIES[0]);
@@ -51,6 +52,7 @@ export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorP
   const [body, setBody] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [isLoadingArticle, setIsLoadingArticle] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ slug: string; status: string } | null>(null);
@@ -108,11 +110,7 @@ export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorP
     }, 0);
   }
 
-  async function uploadImage(file: File, start: number, end: number) {
-    if (!file.type.startsWith("image/")) return;
-
-    setIsUploading(true);
-    setError(null);
+  async function uploadToStorage(file: File): Promise<string | null> {
     const path = `${crypto.randomUUID()}.${getFileExtension(file)}`;
     const { error: uploadError } = await supabase.storage
       .from("article-images")
@@ -120,13 +118,39 @@ export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorP
 
     if (uploadError) {
       setError(uploadError.message);
-      setIsUploading(false);
-      return;
+      return null;
     }
 
     const { data } = supabase.storage.from("article-images").getPublicUrl(path);
-    insertMarkdown(`![](${data.publicUrl})`, start, end);
+    return data.publicUrl;
+  }
+
+  async function uploadImage(file: File, start: number, end: number) {
+    if (!file.type.startsWith("image/")) return;
+
+    setIsUploading(true);
+    setError(null);
+    const publicUrl = await uploadToStorage(file);
+    if (publicUrl) insertMarkdown(`![](${publicUrl})`, start, end);
     setIsUploading(false);
+  }
+
+  async function handleCoverFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    // Reset so choosing the same file again still fires onChange.
+    input.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file for the cover.");
+      return;
+    }
+
+    setIsUploadingCover(true);
+    setError(null);
+    const publicUrl = await uploadToStorage(file);
+    if (publicUrl) setCoverImageUrl(publicUrl);
+    setIsUploadingCover(false);
   }
 
   function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
@@ -269,16 +293,44 @@ export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorP
             />
           </label>
 
-          <label className="block">
-            <span className="text-sm font-semibold text-brand-dark">Cover image URL <span className="font-normal text-brand-dark/60">(optional)</span></span>
-            <input
-              value={coverImageUrl}
-              onChange={(event) => setCoverImageUrl(event.target.value)}
-              className="mt-1.5 w-full rounded-md border border-brand-green/30 bg-white px-3 py-2 text-brand-dark outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
-              type="url"
-              placeholder="https://..."
-            />
-          </label>
+          <div className="block">
+            <label htmlFor="cover-image-url" className="text-sm font-semibold text-brand-dark">
+              Cover image URL <span className="font-normal text-brand-dark/60">(optional)</span>
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id="cover-image-url"
+                value={coverImageUrl}
+                onChange={(event) => setCoverImageUrl(event.target.value)}
+                className="min-w-0 flex-1 rounded-md border border-brand-green/30 bg-white px-3 py-2 text-brand-dark outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                type="url"
+                placeholder="https://..."
+              />
+              <button
+                type="button"
+                disabled={isUploadingCover}
+                onClick={() => coverInputRef.current?.click()}
+                className="shrink-0 rounded-md border border-brand-green/40 bg-white px-3 py-2 text-sm font-semibold text-brand-greenDark transition-colors hover:bg-brand-cream disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isUploadingCover ? "Uploading…" : "Choose image"}
+              </button>
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                onChange={(event) => void handleCoverFileChange(event)}
+                className="hidden"
+              />
+            </div>
+            {coverImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={coverImageUrl}
+                alt="Cover image preview"
+                className="mt-2 h-24 w-40 rounded-md border border-brand-green/20 object-cover"
+              />
+            ) : null}
+          </div>
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -310,7 +362,7 @@ export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorP
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            disabled={isSaving || isUploading}
+            disabled={isSaving || isUploading || isUploadingCover}
             onClick={() => void save("draft")}
             className="rounded-md border border-brand-green/40 bg-white px-4 py-2 font-heading font-semibold text-brand-greenDark transition-colors hover:bg-brand-cream disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -318,7 +370,7 @@ export default function StudioEditor({ initialArticles, isAdmin }: StudioEditorP
           </button>
           <button
             type="button"
-            disabled={isSaving || isUploading}
+            disabled={isSaving || isUploading || isUploadingCover}
             onClick={() => void save("published")}
             className="rounded-md bg-brand-green px-4 py-2 font-heading font-semibold text-brand-cream transition-colors hover:bg-brand-greenLight disabled:cursor-not-allowed disabled:opacity-60"
           >
